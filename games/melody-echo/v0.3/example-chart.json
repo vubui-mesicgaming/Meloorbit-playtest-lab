@@ -1,0 +1,56 @@
+{
+  "gameId": "melody_echo",
+  "schemaVersion": 1,
+  "scoreModelVersion": "first_attempt_v1",
+  "songId": "my-rights-cleared-track",
+  "segmentId": "phrase-01",
+  "title": "Local example",
+  "bpm": 96,
+  "beatsPerBar": 4,
+  "loopStartSec": 0,
+  "loopLengthBeats": 8,
+  "pads": [
+    60,
+    62,
+    64,
+    67
+  ],
+  "notes": [
+    {
+      "pad": 0,
+      "onsetBeat": 0,
+      "durationBeat": 0.7
+    },
+    {
+      "pad": 2,
+      "onsetBeat": 1,
+      "durationBeat": 0.7
+    },
+    {
+      "pad": 3,
+      "onsetBeat": 2,
+      "durationBeat": 0.7
+    },
+    {
+      "pad": 2,
+      "onsetBeat": 3,
+      "durationBeat": 0.7
+    },
+    {
+      "pad": 1,
+      "onsetBeat": 4,
+      "durationBeat": 1
+    },
+    {
+      "pad": 0,
+      "onsetBeat": 6,
+      "durationBeat": 1.2
+    }
+  ],
+  "roundLengths": [
+    3,
+    4,
+    5,
+    6
+  ]
+}
