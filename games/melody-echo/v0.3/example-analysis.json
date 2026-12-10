@@ -1,0 +1,53 @@
+{
+  "songId": "my-rights-cleared-track",
+  "segmentId": "phrase-01",
+  "title": "Local example",
+  "bpm": 96,
+  "loopStartSec": 0,
+  "pads": [
+    60,
+    62,
+    64,
+    67
+  ],
+  "starts": 3,
+  "phraseLength": 6,
+  "leadNotes": [
+    {
+      "midi": 60,
+      "onsetBeat": 0,
+      "durationBeat": 0.7,
+      "confidence": 0.95
+    },
+    {
+      "midi": 64,
+      "onsetBeat": 1,
+      "durationBeat": 0.7,
+      "confidence": 0.95
+    },
+    {
+      "midi": 67,
+      "onsetBeat": 2,
+      "durationBeat": 0.7,
+      "confidence": 0.95
+    },
+    {
+      "midi": 64,
+      "onsetBeat": 3,
+      "durationBeat": 0.7,
+      "confidence": 0.95
+    },
+    {
+      "midi": 62,
+      "onsetBeat": 4,
+      "durationBeat": 1,
+      "confidence": 0.95
+    },
+    {
+      "midi": 60,
+      "onsetBeat": 6,
+      "durationBeat": 1.2,
+      "confidence": 0.95
+    }
+  ]
+}
