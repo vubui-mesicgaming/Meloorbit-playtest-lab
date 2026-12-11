@@ -64,6 +64,41 @@
 #game[data-input="ready"] #status{color:#38704b}
 #game #status:empty{position:absolute;display:block;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 #game #compareAll{min-height:44px}
+/* Midnight Quartet: gameplay stage only. Art and state logic are unchanged. */
+#game .stage{
+  background:linear-gradient(180deg,#19172f 0%,#292445 36%,#473753 69.7%,#925e47 70%,#80513e 71%,#684033 100%);
+  border-color:#4f3e58;
+  box-shadow:0 12px 24px #34233e29;
+}
+#game .stage:before{
+  width:36px;height:36px;right:24px;top:20px;
+  background:radial-gradient(circle at 34% 30%,#fff5de,#f9dcaa 74%,#e8c19a);
+  box-shadow:0 0 18px 3px #ffdf9b50,0 0 40px 8px #d5a0b324;
+}
+#game .stage:after{
+  background-image:
+    radial-gradient(circle at 38% 17%,#eedce3 1px,transparent 1.6px),
+    radial-gradient(circle at 49% 29%,#c5b4db 1px,transparent 1.6px),
+    radial-gradient(circle at 63% 12%,#d6c4e8 1px,transparent 1.6px),
+    radial-gradient(circle at 72% 34%,#e4cae3 1px,transparent 1.6px),
+    radial-gradient(circle at 25% 39%,#b9a6d0 1px,transparent 1.6px),
+    radial-gradient(circle at 88% 41%,#c6b6de 1px,transparent 1.6px),
+    radial-gradient(ellipse at 83% 23%,#bf90b12a,transparent 38%);
+}
+#game .stage-label{color:#f2e1ed}
+#game .stage .beat-strip span{color:#d9c9e7}
+#game .stage .beat-strip i{background:#8f80a5}
+#game .stage .beat-strip i.on{background:#ffdb8f;box-shadow:0 0 7px #ffcf8299}
+#game .stage .cat:disabled:not(.odd):not(.wrong):not(.singing) .catname{color:#fff0e5}
+#game[data-input="ready"] .stage .cat:not(:disabled) .catname{color:#805c50}
+#game .stage .cat.singing{
+  background:radial-gradient(ellipse at 50% 29%,#fff4d4 0%,#f9dca4 43%,#f3cc9245 72%,#e8b57518 100%);
+  border-color:#f3ca84;
+  outline:1px solid #ffdd9b;
+  outline-offset:-2px;
+  box-shadow:0 0 16px #f3c47a59;
+}
+#game .stage .cat.singing .catname{color:#fff1d8}
 </style></head><body><main class="app"><header class="top"><a class="brand" href="../../../" aria-label="Meloorbit Playtest Lab">melo<span>orbit.</span></a><span class="tag">Mind / Listening</span><button id="sound" class="smallbtn soundbtn" aria-pressed="true" aria-label="Toggle sound">♪ On</button><label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="75" aria-label="Audio volume"></label></header>
 <section class="screen active" id="home"><div class="hero"><div class="eyebrow">BEAT DETECTIVE · PROTOTYPE 08</div><h1>Beat<br>Detective<span style="color:var(--accent)">.</span></h1><p class="muted">Four cats. One musical mistake. Can you hear who's different?</p></div><div class="stage"><span class="stage-label">THE MIDNIGHT QUARTET</span><div class="cats" id="homeCats" aria-hidden="true"></div></div><div class="panel"><label class="label" for="packChoice">Choose a challenge pack</label><select class="pick" id="packChoice"></select><p id="packMeta" class="selection-note"></p><details id="localPanel" class="localdetails"><summary>Import a local melody pack</summary><p>Choose a prepared Beat Detective JSON pack. Notes are played with the built-in groove; no audio is uploaded.</p><input id="packFile" type="file" accept=".json,application/json" aria-label="Melody pack JSON"><button id="loadPack" class="secondary" type="button">Load pack</button><p id="importStatus" role="status"></p><a href="example-pack.json" download>Example pack</a></details><div class="label">Choose your challenge</div><div class="options" id="modes"><button data-mode="mixed" aria-pressed="true">Mixed</button><button data-mode="pitch" aria-pressed="false">Pitch</button><button data-mode="rhythm" aria-pressed="false">Rhythm</button></div><div class="label">Difficulty</div><div class="options" id="levels"><button data-level="easy" aria-pressed="true">Easy</button><button data-level="normal" aria-pressed="false">Normal</button><button data-level="hard" aria-pressed="false">Hard</button></div><p class="muted" id="modeHelp">Spot the cat singing too high, too low, too early or too late.</p></div><button class="primary" id="start">Start playing</button><p class="hint">5 rounds · about 1 minute · Sound required<br>Headphones recommended. No music theory needed.</p><a class="home-link" href="../../../">← Back to Playtest Lab</a><p class="error" id="homeError" role="alert"></p></section>
 <section class="screen" id="game"><div class="progress"><span class="label" id="roundLabel">ROUND 1 / 5</span><div class="dots" id="dots"></div><button class="smallbtn" id="quit" aria-label="Pause or leave">Ⅱ Pause</button></div><div class="question"><div class="roundtype"><span class="eyebrow" id="roundType"></span><span class="tag" id="levelTag"></span></div><div class="phase-label" id="phaseLabel">LISTEN</div><h2 id="question" tabindex="-1" aria-describedby="instruction"></h2><p class="muted" id="instruction"></p></div><div class="stage"><span class="stage-label">THE MIDNIGHT QUARTET</span><div class="beat-strip" id="beatStrip" aria-hidden="true"><span>GROOVE</span><i></i><i></i><i></i><i></i></div><div class="cats" id="gameCats"></div></div><div class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></div><div class="actions" id="listenActions"><button class="secondary" id="replay" disabled>↻ &nbsp; Listen again</button></div><div class="reveal" id="reveal" hidden><button class="primary" id="next" hidden>Next →</button><button id="compareAll" class="hear">↻ Compare A/B</button></div><p class="error" id="gameError" role="alert"></p></section>
