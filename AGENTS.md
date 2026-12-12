@@ -13,9 +13,20 @@ Founder decision, 2026-12-12: Every interactive gameplay prototype must be hoste
 8. Deliver direct hosted URL + version + concise changes + QA results + limitations + founder playtest questions. If publishing or validation fails, state the blocker and exact next action; do not substitute a local source attachment and call it deployed.
 9. Founder feedback -> new version -> repeat checks -> update latest card. Never silently overwrite a prior version. Production integration into the private Meloorbit app is separate and requires its own approval and integration tests.
 
+## Mandatory Gameplay Input Isolation (GII-01)
+
+Founder approved 2026-12-12. Apply to all new mobile gameplay prototypes and subsequent revisions, regardless of mechanic. ZF-04A is the initial implementation reference, not a substitute for device testing.
+
+- Enter a dedicated gameplay state on Start; maximize the playable viewport, preserve aspect ratio, safe areas and responsive sizing, and hide nonessential UI. Keep Pause/Stop/Exit accessible. Restore normal page layout and browser interaction on exit, completion, error or restart.
+- Scope touch-action:none, user-select:none (including WebKit), -webkit-touch-callout:none and drag prevention to the active gameplay surface. Prevent scrolling/overscroll and cancel cancelable contextmenu, selectstart, dragstart, dblclick and touch/gesture events when needed, using nonpassive listeners. Do not globally disable viewport zoom or block accessibility outside gameplay.
+- Use pointer events and pointer capture for continuous drag, normalize coordinates to the canvas, handle pointerup/cancel/lostpointercapture, multitouch and interrupted sessions. Never let a gesture leave stuck input or audio states. Keep ordinary buttons and keyboard controls functional.
+- QA gate before founder delivery: test long-press (at least 5 seconds), continuous drag including crossing canvas bounds, repeated taps, two-finger pinch, scroll attempt, cancel/interruption, orientation/resize, exit and re-entry. Verify no unintended selection, browser context menu, page scrolling or zoom within the play surface, and no broken input, layout or audio. Test on iOS Safari and Android Chrome where available; report actual device coverage, not just simulated event tests.
+- OS-reserved gestures, accessibility zoom and browser chrome are outside web control. Do not claim these are disabled. If physical-device testing is unavailable, mark it pending rather than PASS.
+- Preserve historical prototype builds; apply this standard when creating new versions. Do not silently rewrite archived builds.
+
 ## Current routes
 - Beat Detective: `games/beat-detective/`
 - Melody Echo: `games/melody-echo/`
-- Zen Flow: `games/zen-flow/zf-01b/`
+- Zen Flow: `games/zen-flow/zf-04a/` (current input-isolation build); `games/zen-flow/zf-01b/` (preferred baseline)
 
 Canonical lab: https://vubui-mesicgaming.github.io/Meloorbit-playtest-lab/
