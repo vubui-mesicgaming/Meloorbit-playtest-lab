@@ -1,0 +1,173 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>Zen Flow · ZF-06</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#edf4f1;font:15px system-ui,-apple-system,sans-serif}main{max-width:440px;margin:auto;padding:12px 16px max(16px,env(safe-area-inset-bottom))}header{display:flex;align-items:center;justify-content:space-between}a{color:#bdcde0;font-size:13px}small{font-size:11px;color:#b0ccc8;letter-spacing:.5px}h1{font-size:26px;margin:8px 0 2px}p{font-size:13px;color:#bed0d3;line-height:1.45;margin:5px 0 9px}.clock{display:flex;justify-content:space-between;color:#b7cbd2;font-size:12px;margin:8px 0 5px}progress{display:block;width:100%;height:5px;accent-color:#b4dccc;margin-bottom:8px}canvas{display:block;width:min(100%,calc(54dvh * 360 / 440));height:auto;aspect-ratio:360/440;margin:auto;background:#182739;border:1px solid #364957;border-radius:19px;touch-action:none;user-select:none;cursor:crosshair}.row{display:flex;gap:8px;margin:8px 0}.row button{flex:1}button{font:600 13px system-ui;min-height:44px;border:1px solid #47635f;border-radius:12px;background:#20343b;color:#edf4f1;cursor:pointer}button.primary{background:#b8dfca;color:#18382f;flex:1.6}button:disabled{opacity:.45}button:focus-visible,canvas:focus-visible{outline:2px solid white;outline-offset:2px}#status{min-height:38px;margin:8px 0}.mix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mix span{font-size:10px;color:#bbcecc;white-space:nowrap}.bar,#meter{height:5px;background:#344354;border-radius:8px;overflow:hidden;margin-top:4px}.fill,#level{height:100%;width:0;background:#afdac5;transition:width .12s linear}#melody{background:#cbb8ed}#harmony{background:#9fced9}#texture{background:#e9c9a2}footer{font-size:11px;color:#a2b8c2;line-height:1.4;margin-top:8px}
+
+/* Full-viewport in-page play mode; browser chrome and OS accessibility gestures remain browser-controlled. */
+#playSurface{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+#playSurface,#playSurface *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
+html.gameplay-active,html.gameplay-active body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+.gameplay-active main{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:hidden;background:#101827;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gameplay-active main>header,.gameplay-active h1,.gameplay-active main>.intro,.gameplay-active .mix,.gameplay-active footer,.gameplay-active #meter,.gameplay-active #test,.gameplay-active #start{display:none}
+.gameplay-active .clock{flex:none;margin:0 4px}
+.gameplay-active progress{flex:none;margin:0 4px;width:calc(100% - 8px)}
+.gameplay-active #playSurface{flex:1 1 0;width:100%;overflow:hidden;touch-action:none}
+.gameplay-active canvas{display:block;flex:none;max-width:100%;max-height:100%;margin:0;border:0;border-radius:15px;touch-action:none}
+.gameplay-active #status{flex:none;min-height:38px;height:38px;margin:0 4px;text-align:center;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.gameplay-active .row{flex:none;margin:0;justify-content:center}
+.gameplay-active #stop{flex:none;width:min(100%,180px);touch-action:manipulation;-webkit-touch-callout:none}
+.hapticOption{display:flex;align-items:center;gap:7px;margin:8px 0;color:#c6dbd4;font-size:12px}.hapticOption input{accent-color:#b8dfca}.hapticOption span{color:#9fb3c0;font-size:11px}.gameplay-active .hapticOption{display:none}.gameplay-active #mission{font-weight:700;color:#dcf5df}.gameplay-active #clock{font-size:11px}.gameplay-active #status{font-size:13px;line-height:1.35}#musicSetup{padding:12px;border:1px solid #364957;border-radius:14px;background:#182738;margin:8px 0}#musicSetup label{display:block;font-size:12px;margin:5px 0;color:#d7e8e0}#musicSetup select,#musicSetup input{display:block;width:100%;color:#edf4f1;background:#213849;border:1px solid #46636d;border-radius:9px;padding:9px;font:inherit;font-size:13px}#musicSetup [hidden]{display:none}#musicSetup p{margin:5px 0}#trackStatus{color:#c7e7d7}.gameplay-active #musicSetup{display:none}.mix{grid-template-columns:repeat(2,1fr)}</style></head><body><main><header><a href="../../../">← Playtest Lab</a><small>MOOD · ZF-06</small></header><h1>Zen Flow</h1><p class="intro">Real Music · Hold and follow the light to awaken the recording.</p><section id="musicSetup"><label>Music source<select id="musicMode"><option value="bach">Bach · Prelude in C major — Kimiko Ishizaka</option><option value="local">My music · full mix</option><option value="stems">My music · two aligned stems</option></select></label><div id="localFields" hidden><label>Full mix<input id="fullFile" type="file" accept="audio/*,.flac,.wav,.mp3,.m4a"></label></div><div id="stemFields" hidden><label>Backing stem<input id="backFile" type="file" accept="audio/*,.flac,.wav,.mp3,.m4a"></label><label>Lead / instrument stem<input id="leadFile" type="file" accept="audio/*,.flac,.wav,.mp3,.m4a"></label><small>Use aligned exports of equal duration, not a full mix plus its stem.</small></div><p id="musicInfo">Recorded piano · CC0 · <a href="https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier,_Book_1_-_01_Prelude_No._1_in_C_major,_BWV_846.ogg" target="_blank" rel="noopener">Credit</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b6/Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier%2C_Book_1_-_01_Prelude_No._1_in_C_major%2C_BWV_846.ogg/Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier%2C_Book_1_-_01_Prelude_No._1_in_C_major%2C_BWV_846.ogg.mp3" target="_blank" rel="noopener">Download MP3</a></p><p id="trackStatus" role="status">Tap Begin flow to load music.</p></section><div class="clock"><span id="mission">0 / 4 blooms</span><span id="clock">Awaken the music</span></div><progress id="progress" max="4" value="0" aria-label="Bloom mission progress"></progress><div id="playSurface"><canvas id="field" width="360" height="440" tabindex="0" aria-label="Hold and follow the moving light to fill its ring and awaken four blooms."></canvas></div><p id="status" role="status" aria-live="polite"></p><div class="mix" aria-label="Audio expression"><div><span>Music level</span><div class="bar"><div class="fill" id="back"></div></div></div><div><span id="leadLabel">Expression</span><div class="bar"><div class="fill" id="melody"></div></div></div></div><div class="row"><button id="test">Test audio</button><button class="primary" id="start">Begin flow</button><button id="stop">Stop / Exit</button></div><label class="hapticOption"><input type="checkbox" id="haptic" checked> Haptic feedback <span id="hapticStatus"></span></label><div id="meter" aria-label="Audio signal"><div id="level"></div></div><footer>Real-recording experiment. Bach BWV 846, performed by Kimiko Ishizaka (2015), CC0. Full-mix mode uses a tone filter, not separated stems. Local files stay in browser memory; no uploads. Two-stem mode uses separate aligned exports. First 48 seconds (or shorter track) repeat as needed. Bloom timing is provisional, not beat detection. Haptic is browser-dependent. Keyboard: focus play area, hold Space.</footer><noscript>JavaScript is required.</noscript></main><script>(function boot(doc,win){
+"use strict";
+const $=id=>doc.getElementById(id),cv=$("field"),g=cv.getContext("2d"),W=360,H=440,D=48,SR=22050;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
+function path(y,t){const x=180+58*Math.sin(y*.013+t*.32)+17*Math.sin(y*.026-t*.31),start=180+58*Math.sin(y*.013)+17*Math.sin(y*.026);return clamp(lerp(x,start,smooth((t-46)/2)),58,302);}
+function proximity(x,y,t){return 1-smooth((Math.abs(x-path(y,t))-10)/93);}
+function mixFor(p){return [.72+.28*p,.1+.9*p];}
+function toneFor(p){return 650*Math.pow(18000/650,clamp(p));}
+let motion=0,direction=0,previousFinger=null,toneFilter=null,shimmerFilter=null,shimmerPan=null,activeMode="bach",clipDuration=48,cache=null,fetchAbort=null;
+function resetMotion(){motion=0;direction=0;previousFinger=null;}
+function sampleMotion(touching,dt){
+  if(!touching){previousFinger=null;motion=lerp(motion,0,1-Math.exp(-dt*7));direction=lerp(direction,0,1-Math.exp(-dt*5));return;}
+  if(!previousFinger){previousFinger={...finger};return;}
+  const dx=finger.x-previousFinger.x,dy=finger.y-previousFinger.y,dist=Math.hypot(dx,dy),speed=dist/Math.max(dt,.012);
+  previousFinger={...finger};
+  const m=smooth((speed-7)/75),d=dist>.35?clamp(-dy/dist,-1,1):0;
+  motion=lerp(motion,m,1-Math.exp(-dt*(m>motion?12:4.5)));
+  direction=lerp(direction,d,1-Math.exp(-dt*7));
+}
+const GOAL=4,CHARGE=8,ACQUIRE=43,RELEASE=53;
+let missionCount=0,energy=0,locked=false,readyAt=null,bloomAt=-99,finishAt=null,lastMusic=0,holdScale=0,hapticEnabled=true;
+const supported=typeof win.navigator?.vibrate==="function";
+function haptic(pattern){if(hapticEnabled&&supported)try{win.navigator.vibrate(pattern)}catch(e){}}
+function cancelHaptic(){if(supported)try{win.navigator.vibrate(0)}catch(e){}}
+$("hapticStatus").textContent=supported?"(browser supported)":"(unavailable on this browser)";
+$("haptic").disabled=!supported;$("haptic").onchange=()=>{hapticEnabled=$("haptic").checked;if(!hapticEnabled)cancelHaptic();};
+function guideAt(time){const y=220+112*Math.cos(time*.24);return{x:path(y,time%D),y};}
+function missionUI(){$("progress").value=missionCount+(missionCount<GOAL?energy/CHARGE:0);$("mission").textContent=missionCount+" / "+GOAL+" blooms";$("clock").textContent=missionCount===GOAL?"In full bloom":readyAt!==null?"Ready to bloom":"Awaken the music";}
+function resetMission(){missionCount=0;energy=0;locked=false;readyAt=null;bloomAt=-99;finishAt=null;lastMusic=0;holdScale=0;missionUI();}
+function ringProgress(){return missionCount===GOAL?1:clamp(energy/CHARGE);}
+function gestureHint(touching){if(missionCount===GOAL)return "Your music is in full bloom. Enjoy the ending.";if(readyAt!==null)return "Ready to bloom — feel the music open up.";if(t-bloomAt<1.7)return "A new bloom awakens. Follow the light again.";if(locked)return "Keep following the light. Fill its glowing ring.";return touching?"Move back to the light. Your energy is saved.":ever?"Hold the light again. Your energy is saved.":"Hold the glowing orb and follow it.";}
+let ac=null,buffers=null,bus=null,an=null,layerGains=[],sources=[],signal=null,state="idle",epoch=0,anchor=0,testEnd=0,t=0,lastFrame=0,activeId=null,keyActive=false,finger={x:180,y:320},orb={x:180,y:320},engage=0,flow=0,flowers=[],particles=[],trail=[],lastBloom=-1,prevBeat=-1,ever=false,lastHint="",lastUi=-1;
+const stage=$("playSurface"),isolation=(function installIsolation(doc,win,stage,canvas){
+  const opts={passive:false,capture:true};
+  const main=doc.querySelector("main");
+  let enabled=false;
+  function prevent(e){if(e.cancelable!==false)e.preventDefault();}
+  function guard(e){if(enabled)prevent(e);}
+  function resize(){if(!enabled){canvas.style.width="";canvas.style.height="";return;}const rect=stage.getBoundingClientRect(),scale=Math.min(rect.width/360,rect.height/440);if(scale>0){canvas.style.width=Math.floor(360*scale)+"px";canvas.style.height=Math.floor(440*scale)+"px";}}
+  for(const name of ["contextmenu","selectstart","dragstart","dblclick","touchstart","touchmove","gesturestart","gesturechange","gestureend"])stage.addEventListener(name,guard,opts);
+  // Block page gestures outside the play surface as well, but never intercept controls.
+  function outsideGuard(e){if(!enabled||stage.contains(e.target)||e.target.closest?.("button,a,input,select,textarea"))return;prevent(e);}
+  for(const name of ["touchmove","gesturestart","gesturechange","gestureend","contextmenu","selectstart","dragstart","dblclick"])main.addEventListener(name,outsideGuard,opts);
+  win.addEventListener("resize",resize);
+  if(win.visualViewport)win.visualViewport.addEventListener("resize",resize);
+  if(win.ResizeObserver)new win.ResizeObserver(resize).observe(stage);
+  return {
+    set(value){
+      if(enabled===value)return;
+      enabled=value;doc.documentElement.classList.toggle("gameplay-active",value);
+      if(value){const s=win.getSelection?.();if(s&&s.rangeCount)s.removeAllRanges();}
+      resize();win.requestAnimationFrame(resize);
+    }
+  };
+})(doc,win,stage,cv);
+function say(s){if(s!==lastHint){$("status").textContent=s;lastHint=s;}}
+function controls(){isolation.set(state==="play");const busy=["loading","play","test"].includes(state);$("start").disabled=busy;$("test").disabled=busy;$("stop").disabled=!busy;for(const id of ["musicMode","fullFile","backFile","leadFile"])$(id).disabled=busy;$("start").textContent=state==="done"?"Play again":state==="stopped"?"Restart":"Begin flow";}
+const PUBLIC_MP3="https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b6/Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier%2C_Book_1_-_01_Prelude_No._1_in_C_major%2C_BWV_846.ogg/Kimiko_Ishizaka_-_Bach_-_Well-Tempered_Clavier%2C_Book_1_-_01_Prelude_No._1_in_C_major%2C_BWV_846.ogg.mp3";
+function sourceChanged(){const mode=$("musicMode").value;$("localFields").hidden=mode!=="local";$("stemFields").hidden=mode!=="stems";$("musicInfo").hidden=mode!=="bach";$("trackStatus").textContent=mode==="bach"?"Ready to load public-domain piano.":mode==="local"?"Choose an audio file.":"Choose two aligned stems.";$("leadLabel").textContent=mode==="stems"?"Lead stem":"Expression";cache=null;}
+$("musicMode").onchange=sourceChanged;for(const id of ["fullFile","backFile","leadFile"])$(id).onchange=()=>{cache=null;$("trackStatus").textContent="File selection updated.";};
+function pick(id){const f=$(id).files?.[0];if(!f)throw Error("Choose "+(id==="fullFile"?"a full mix":id==="backFile"?"a backing stem":"a lead stem")+" first");if(f.size>90*1024*1024)throw Error("File exceeds 90 MB. Use a shorter clip or compressed format.");return f;}
+async function decode(bytes){const b=await ac.decodeAudioData(bytes);if(!b||!Number.isFinite(b.duration)||b.duration<12||b.duration>600)throw Error("Use an audio file 12 seconds to 10 minutes long");return b;}
+function crop(b,d){const n=Math.floor(d*b.sampleRate),out=ac.createBuffer(Math.min(2,b.numberOfChannels),n,b.sampleRate);for(let ch=0;ch<out.numberOfChannels;ch++){const dst=out.getChannelData(ch),src=b.getChannelData(ch);for(let k=0;k<n;k++)dst[k]=src[k]*Math.min(1,k/(b.sampleRate*.04),(n-k)/(b.sampleRate*.65));}return out;}
+async function loadMusic(mode,token){
+ if(cache&&cache.mode===mode)return cache;let data,title;
+ if(mode==="bach"){
+ $("trackStatus").textContent="Loading recorded piano from Wikimedia…";const controller=win.AbortController?new win.AbortController():null;fetchAbort=controller;
+ const timeout=controller?win.setTimeout(()=>controller.abort(),22000):null;
+ try{const r=await win.fetch(PUBLIC_MP3,{mode:"cors",...(controller?{signal:controller.signal}:{})});if(!r.ok)throw Error("HTTP "+r.status);data=[await decode(await r.arrayBuffer())];}
+ catch(e){throw Error("Could not load public recording ("+e.message+"). Download the MP3 above and choose My music, or select your own file.");}
+ finally{if(timeout!==null)win.clearTimeout(timeout);if(fetchAbort===controller)fetchAbort=null;}
+ title="Bach — Prelude in C major · Kimiko Ishizaka";
+ }else if(mode==="local"){const f=pick("fullFile");title=f.name;data=[await decode(await f.arrayBuffer())];}
+ else if(mode==="stems"){const a=pick("backFile"),b=pick("leadFile");if(a===b)throw Error("Choose separate stems");title=a.name+" + "+b.name;data=await Promise.all([a.arrayBuffer().then(decode),b.arrayBuffer().then(decode)]);if(Math.abs(data[0].duration-data[1].duration)>.075)throw Error("Stem durations differ by more than 75 ms. Use aligned exports.");}else throw Error("Unknown mode");
+ if(token!==epoch)throw Error("Canceled");const duration=Math.min(48,...data.map(b=>b.duration));cache={mode,title,duration,clips:data.map(b=>crop(b,duration))};return cache;
+}
+function clearAudio(){if(fetchAbort){fetchAbort.abort();fetchAbort=null;}cancelHaptic();for(const s of sources){try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}}sources=[];for(const n of [...layerGains,toneFilter,shimmerFilter,shimmerPan,bus,an])if(n)try{n.disconnect()}catch(e){}layerGains=[];toneFilter=shimmerFilter=shimmerPan=null;bus=an=signal=null;$("level").style.width="0%";}
+function resetVisual(){resetMotion();resetMission();t=0;activeId=null;keyActive=false;finger=guideAt(0);orb={...finger};engage=flow=0;flowers=[];particles=[];trail=[];lastBloom=-1;prevBeat=-1;ever=false;lastUi=-1;updateMixDisplay(0);missionUI();}
+function stop(msg){locked=false;holdScale=0;resetMotion();epoch++;clearAudio();activeId=null;keyActive=false;state="stopped";flow=engage=0;updateMixDisplay(0);say(msg||"Stopped. Begin again whenever you like.");controls();}
+function setMix(p){if(!ac)return;const a=mixFor(p);if(activeMode==="stems"){layerGains[0]?.gain.setTargetAtTime(.8,ac.currentTime,.09);layerGains[1]?.gain.setTargetAtTime(a[1],ac.currentTime,.09);}else{layerGains[0]?.gain.setTargetAtTime(a[0],ac.currentTime,.09);if(toneFilter)toneFilter.frequency.setTargetAtTime(toneFor(p),ac.currentTime,.12);}}
+function updateMixDisplay(p){$("back").style.width=Math.round((activeMode==="stems"?.8:mixFor(p)[0])*100)+"%";$("melody").style.width=Math.round((activeMode==="stems"?mixFor(p)[1]:p)*100)+"%";}
+async function begin(test=false){const token=++epoch;clearAudio();resetVisual();state="loading";controls();say("Preparing recorded music…");try{
+ const A=win.AudioContext||win.webkitAudioContext;if(!A)throw Error("Web Audio unavailable");if(!ac)ac=new A();await ac.resume();if(token!==epoch)return;if(ac.state!=="running")throw Error("Audio is suspended");
+ const selected=$("musicMode").value,track=await loadMusic(selected,token);if(token!==epoch)return;if(ac.state!=="running"){await ac.resume();if(token!==epoch)return;if(ac.state!=="running")throw Error("Tap Begin again to unlock audio");}
+ activeMode=selected;clipDuration=track.duration;buffers=track.clips;$("trackStatus").textContent=track.title+" · "+Math.floor(clipDuration)+"s preview · "+(selected==="stems"?"two actual stems":"full mix / tone filter");
+ bus=ac.createGain();bus.gain.value=selected==="stems"?.50:.85;an=ac.createAnalyser();an.fftSize=256;signal=new Uint8Array(an.fftSize);bus.connect(an);an.connect(ac.destination);
+ if(selected!=="stems"){toneFilter=ac.createBiquadFilter();toneFilter.type="lowpass";toneFilter.frequency.value=650;toneFilter.Q.value=.25;toneFilter.connect(bus);}
+ anchor=ac.currentTime+.1;layerGains=buffers.map((b,i)=>{const n=ac.createGain();n.gain.value=selected==="stems"?(i===0?.80:.10):.72;n.connect(toneFilter||bus);const src=ac.createBufferSource();src.buffer=b;src.loop=!test;src.loopEnd=clipDuration;src.connect(n);sources.push(src);return n;});
+ sources.forEach(src=>src.start(anchor));if(test){state="test";testEnd=anchor+8;say("Audio test: listen as the recording opens up.");}else{state="play";say("Hold the glowing orb and follow it.");}controls();
+ }catch(e){if(token!==epoch)return;clearAudio();state="stopped";$("trackStatus").textContent=e.message;say("Audio could not start. Check music source and retry.");controls();}}
+function pos(e){const r=cv.getBoundingClientRect();return{x:clamp((e.clientX-r.left)*W/r.width,8,W-8),y:clamp((e.clientY-r.top)*H/r.height,8,H-8)};}
+stage.addEventListener("pointerdown",e=>{if(state!=="play"||activeId!==null)return;e.preventDefault();activeId=e.pointerId;finger=pos(e);previousFinger={...finger};ever=true;if(Math.hypot(finger.x-orb.x,finger.y-orb.y)<=ACQUIRE){locked=true;holdScale=Math.max(holdScale,.35);haptic(12);}try{stage.setPointerCapture(e.pointerId)}catch(err){}});
+stage.addEventListener("pointermove",e=>{if(activeId!==e.pointerId)return;e.preventDefault();finger=pos(e);});
+for(const ev of ["pointerup","pointercancel","lostpointercapture"])stage.addEventListener(ev,e=>{if(activeId===e.pointerId){activeId=null;previousFinger=null;locked=false;cancelHaptic();}});
+cv.addEventListener("keydown",e=>{if(state==="play"&&e.key===" "){e.preventDefault();keyActive=true;ever=true;}});
+cv.addEventListener("keyup",e=>{if(e.key===" "){keyActive=false;locked=false;cancelHaptic();}});
+function releaseInput(){activeId=null;keyActive=false;locked=false;previousFinger=null;cancelHaptic();}
+cv.addEventListener("blur",releaseInput);win.addEventListener("blur",releaseInput);win.addEventListener("resize",releaseInput);
+$("start").onclick=()=>begin();$("test").onclick=()=>begin(true);$("stop").onclick=()=>stop();doc.addEventListener("visibilitychange",()=>{if(doc.hidden&&["play","test","loading"].includes(state))stop("Audio stopped while away. Restart when ready.");});
+function addBloom(x,y,time){flowers.push({x,y,t:time,h:[158,181,253,43][flowers.length%4]});if(flowers.length>36)flowers.shift();lastBloom=time;for(let i=0;i<10;i++){const a=i*Math.PI/5;particles.push({x,y,t:time,vx:Math.cos(a)*(18+i%3*13),vy:Math.sin(a)*(18+i%3*13)});}}
+function advance(time,dt){
+ const delta=clamp(time-lastMusic,0,.1);lastMusic=time;
+ const guide=guideAt(time);orb.x=guide.x;orb.y=guide.y;
+ if(keyActive)finger={...guide};
+ const touching=activeId!==null||keyActive,d=touching?Math.hypot(finger.x-orb.x,finger.y-orb.y):Infinity;
+ const was=locked;locked=touching&&d<=(was?RELEASE:ACQUIRE);
+ if(locked&&!was){haptic(12);holdScale=Math.max(holdScale,.35);}
+ if(!locked&&was)cancelHaptic();
+ sampleMotion(locked,dt);
+ const raw=locked?1-smooth((d-18)/45)*.3:0;
+ holdScale=lerp(holdScale,locked?1:0,1-Math.exp(-dt*(locked?15:8)));
+ engage=holdScale;flow=lerp(flow,raw,1-Math.exp(-dt*(raw>flow?9:5)));
+ if(locked&&missionCount<GOAL&&readyAt===null){energy=Math.min(CHARGE,energy+delta);if(energy>=CHARGE-1e-6){energy=CHARGE;readyAt=Math.ceil((time+.02)/4)*4;}}
+ if(readyAt!==null&&time>=readyAt&&missionCount<GOAL){
+   missionCount++;energy=0;readyAt=null;bloomAt=time;addBloom(orb.x,orb.y,time);haptic([18,40,25]);
+   if(missionCount===GOAL)finishAt=Math.ceil((time+.1)/4)*4;
+   missionUI();
+ }
+ const swell=Math.max(0,1-(time-bloomAt)/1.5),express=Math.max(flow,swell*.9),shimmer=Math.max(motion,swell);
+ const fade=finishAt===null?1:clamp((finishAt-time)/1.2);
+ setMix(express,shimmer,direction);if(bus)bus.gain.setTargetAtTime((activeMode==="stems"?.50:.85)*fade,ac.currentTime,.06);
+ if(locked&&(!trail.length||Math.hypot(orb.x-trail[trail.length-1].x,orb.y-trail[trail.length-1].y)>2||time-trail[trail.length-1].t>.07))trail.push({...orb,t:time,m:Math.max(.25,motion),dir:direction});
+ trail=trail.filter(p=>time-p.t<1.2).slice(-75);particles=particles.filter(p=>time-p.t<1.1);
+ if(time-lastUi>.1){lastUi=time;updateMixDisplay(express,shimmer);missionUI();say(gestureHint(touching));}
+}
+function circle(x,y,r,fill,stroke,width=1){if(r<=0)return;g.beginPath();g.arc(x,y,r,0,Math.PI*2);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}}
+function glow(x,y,r,c){if(r<=0)return;const a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,c);a.addColorStop(1,"transparent");g.fillStyle=a;g.fillRect(x-r,y-r,r*2,r*2);}
+function curve(v,off,color,width){g.beginPath();for(let y=-8;y<=H+8;y+=4){const x=path(y,v)+off+Math.sin(y*.025+v*.7)*off*.13;if(y===-8)g.moveTo(x,y);else g.lineTo(x,y);}g.strokeStyle=color;g.lineWidth=width;g.lineCap="round";g.stroke();}
+function label(s,x,y,size=12,c="#cce6de"){g.fillStyle=c;g.font="600 "+size+"px system-ui";g.textAlign="center";g.fillText(s,x,y);}
+function draw(ms){const dt=lastFrame?clamp((ms-lastFrame)/1000,0,.08):.016;lastFrame=ms;
+if(state==="test"){const q=Math.max(0,ac.currentTime-anchor);const p=smooth((q-1.4)/.8),m=smooth((q-4)/.75);setMix(p,m,.8);updateMixDisplay(p,m);if(q>=testEnd-anchor){clearAudio();state="idle";updateMixDisplay(0);say("Audio test finished. Tap Begin flow.");controls();}}
+if(state==="play"){if(ac.state!=="running"){stop("Audio paused by the browser. Restart to continue.");}else{t=Math.max(0,ac.currentTime-anchor);advance(t,dt);if(finishAt!==null&&t>=finishAt){clearAudio();activeId=null;keyActive=false;locked=false;state="done";resetMotion();flow=engage=holdScale=0;updateMixDisplay(0);missionUI();say("All four blooms awakened. Play again whenever you like.");controls();}}}
+const v=state==="idle"||state==="test"?0:t%D;let beatPulse=0;if(an&&signal){an.getByteTimeDomainData(signal);let sum=0;for(const a of signal)sum+=((a-128)/128)**2;beatPulse=clamp(Math.sqrt(sum/signal.length)*5);}
+const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#171b36");bg.addColorStop(.52,"#202e45");bg.addColorStop(1,"#1b3d3d");g.fillStyle=bg;g.fillRect(0,0,W,H);glow(85,85,160,"#a09bdd18");glow(275,355,165,"#84d3b31b");
+for(let i=0;i<62;i++){circle((i*73+17)%W,(i*47+9)%H,.65+(i%4)*.32,"rgba(210,235,235,"+(.1+.08*(1+Math.sin(v*.6+i)))+")");}
+curve(v,0,"rgba(160,208,200,.055)",106+flow*22);curve(v,0,"rgba(162,217,203,.10)",40+flow*22);for(let j=-2;j<=2;j++)if(j!==0)curve(v,j*11,"rgba(189,180,237,"+(.065+flow*.12)+")",1.3);
+const grad=g.createLinearGradient(0,H,0,0);grad.addColorStop(0,"#a1d8bc");grad.addColorStop(.5,"#cfb8f2");grad.addColorStop(1,"#a6d1e4");curve(v,0,grad,2.8+flow*3+beatPulse*.9);
+for(let i=0;i<13;i++){const y=(i*42+v*30)%H,x=path(y,v);circle(x,y,1.6+i%3*.35,"rgba(218,248,226,"+(.4+flow*.35)+")");}
+for(const f of flowers){const a=clamp((t-f.t)/.45),r=12+3*Math.sin(f.t);glow(f.x,f.y,35*a,"hsla("+f.h+",65%,74%,.18)");for(let j=0;j<7;j++){const ang=j*Math.PI*2/7;circle(f.x+Math.cos(ang)*r*a,f.y+Math.sin(ang)*r*a,7*a,"hsla("+f.h+",48%,78%,.65)");}circle(f.x,f.y,4*a,"#f6e8bf");}
+for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],life=clamp(1-(t-b.t)/1.2);if(Math.hypot(a.x-b.x,a.y-b.y)<70){g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.strokeStyle="hsla("+(b.dir>0?184:151)+",65%,82%,"+life*(.25+.48*b.m)+")";g.lineWidth=1.5+life*(3+5*b.m);g.stroke();}}
+for(const p of particles){const a=t-p.t,life=clamp(1-a/1.1);circle(p.x+p.vx*a,p.y+p.vy*a,2.6*life,"rgba(220,248,221,"+life*.8+")");}
+if(state!=="done"){
+ const q=state==="play"||state==="stopped"?orb:guideAt(0),x=q.x,y=q.y,h=holdScale,breath=(.5+.5*Math.sin(t*2.4))*h,core=12+7*h+1.2*breath,ring=25+7*h;
+ glow(x,y,42+24*h+5*beatPulse,locked?"#d7ffe276":"#d5f7dc35");circle(x,y,ring,null,"#cfe9dc70",1.5);
+ if(energy>0||missionCount===GOAL){g.beginPath();g.arc(x,y,ring,-Math.PI/2,-Math.PI/2+Math.PI*2*ringProgress());g.strokeStyle="#e1f9c9";g.lineWidth=3.5;g.lineCap="round";g.stroke();}
+ if(h>.02)circle(x,y,ring+9+h*4,null,"rgba(204,246,222,"+(.22*h)+")",1.2);
+ circle(x,y,core,"#e0fbea");circle(x-4,y-5,Math.max(2,core*.25),"#ffffffc0");
+ if(activeId!==null&&!locked)circle(finger.x,finger.y,8,null,"#d8e9df99",1.4);
+ if(!ever&&state!=="stopped")label("HOLD & FOLLOW",x,Math.max(18,y-ring-14),12,"#e2f7e9");
+ if(readyAt!==null)label("Ready to bloom",x,Math.min(H-12,y+ring+24),11,"#f6efc8");
+}
+if(t-bloomAt>=0&&t-bloomAt<1.15){const a=(t-bloomAt)/1.15,f=flowers[flowers.length-1];if(f)circle(f.x,f.y,30+a*65,null,"rgba(226,249,198,"+((1-a)*.6)+")",2);}
+if(state==="done"){g.fillStyle="#142632d9";g.fillRect(18,164,324,102);label("Your music is in bloom.",180,205,20,"#e5f7e8");label("Four blooms awakened.",180,232,13);}
+if(an&&signal){an.getByteTimeDomainData(signal);let rms=0;for(const a of signal)rms+=((a-128)/128)**2;$("level").style.width=clamp(Math.sqrt(rms/signal.length)*650,0,100)+"%";}
+win.requestAnimationFrame(draw);}
+sourceChanged();resetVisual();controls();say("Choose music. Hold and follow the light to awaken four blooms.");win.requestAnimationFrame(draw);
+})(document,window);</script></body></html>
