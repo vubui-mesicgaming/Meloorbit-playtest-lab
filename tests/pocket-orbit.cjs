@@ -1,0 +1,30 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const crypto=require('node:crypto');
+const vm=require('node:vm');
+const path='games/beat-detective/v1.3-pocket-orbit/';
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+test('release contains only the fingerprinted original Pocket Orbit stems and publishes a separate route',()=>{
+  const full=fs.readFileSync(path+'full.wav'),bed=fs.readFileSync(path+'bed.wav');
+  assert.equal(sha(full),'95752e4ad4ca653130b40df6a9874c72861150cc5d52217242576397321511d3');
+  assert.equal(sha(bed),'115b754b5d4cda2b90a17b685e1e9c9372b5c928d974ec383289b352bf701743');
+  assert.match(fs.readFileSync('index.html','utf8'),/href="games\/beat-detective\/v1\.3-pocket-orbit\/"/);
+});
+test('Pocket Orbit reuses the v1.3 plan with unbiased audio and a seeded, scored session',()=>{
+  const h=fs.readFileSync(path+'index.html','utf8');
+  const s={Float32Array,Float64Array,Math,console};
+  vm.runInNewContext(h.match(/<script>([\s\S]+?)<\/script>/)[1],s);
+  const E=s.BD,A=require('../'+path+'pocket.js');
+  const P=A.decode(fs.readFileSync(path+'full.wav'),fs.readFileSync(path+'bed.wav'));
+  assert.equal(E.BEAT,.5); assert.equal(P.rate,16000);
+  const rounds=A.rounds(E,2026,'mixed','normal');
+  assert.equal(rounds.length,5);
+  assert.ok(rounds.some(x=>x.type==='pitch') && rounds.some(x=>x.type==='rhythm'));
+  const q=rounds[0], plan=E.plan(q), signal=A.render(E,plan,q,P), comparison=A.render(E,E.plan(q,[(q.odd+1)%4,q.odd]),q,P);
+  assert.equal(signal.length,Math.ceil(plan.duration*P.rate));
+  assert.ok(signal.every(Number.isFinite)&&signal.some(v=>Math.abs(v)>.01)&&signal.every(v=>Math.abs(v)<=1));
+  assert.ok(comparison.length<signal.length);
+  assert.notEqual(Buffer.from(signal.buffer).toString('base64'),Buffer.from(A.render(E,E.plan({...q,deviation:0}),{...q,deviation:0},P).buffer).toString('base64'));
+  assert.throws(()=>A.decode(Buffer.alloc(4),Buffer.alloc(4)));
+});
